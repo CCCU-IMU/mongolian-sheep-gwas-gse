@@ -242,19 +242,19 @@ def make_fig2():
 
     ann_box = {"boxstyle": "round,pad=0.16", "fc": (1, 1, 1, 0.94), "ec": "none"}
     axB.annotate(
-        "Stage 2: ewe_CG adj. BW\n" + r"$P=1.32\times 10^{-11}$" + "\ncomb59 P = 0.0022",
+        "Stage 2: ewe_CG adj. BW\n" + r"$P=1.32\times 10^{-11}$" + "\ncomb59 P = 0.0035",
         xy=(x_adj, vline_top * 0.84), xytext=(10.58, vline_top * 0.84),
         fontsize=6.4, fontweight="bold", color="#C45B4D", ha="right", va="center",
         arrowprops={"arrowstyle": "->", "color": "#C45B4D", "lw": 0.85}, bbox=ann_box,
     )
     axB.annotate(
-        "Stage 1 Primary:\newe_CG (mod P = 0.018\n46-tr P = 0.091)",
+        "Stage 1 Primary:\newe_CG (mod P = 0.028\n46-tr P = 0.133)",
         xy=(x_ewe, vline_top * 0.50), xytext=(8.52, vline_top * 0.50),
         fontsize=6.4, fontweight="bold", color="#4A81B0", ha="left", va="center",
         arrowprops={"arrowstyle": "->", "color": "#4A81B0", "lw": 0.85}, bbox=ann_box,
     )
     axB.annotate(
-        "Stage 1 Secondary:\n" + r"CG$_{3\mathrm{m}}$ ($\it{SLCO3A1}$)" + "\nmod P = 0.144",
+        "Stage 1 Secondary:\n" + r"CG$_{3\mathrm{m}}$ ($\it{SLCO3A1}$)" + "\nmod P = 0.225",
         xy=(x_cg3, vline_top * 0.17), xytext=(8.52, vline_top * 0.17),
         fontsize=6.3, fontweight="bold", color="#4F9D69", ha="left", va="center",
         arrowprops={"arrowstyle": "->", "color": "#4F9D69", "lw": 0.85}, bbox=ann_box,
@@ -348,10 +348,10 @@ def make_fig5():
     fig, axes = plt.subplots(4, 1, figsize=(11.4, 9.0), gridspec_kw={"hspace": 0.34})
 
     specs = [
-        (axes[0], "a", ihs, "chr", "win", "mean_abs_ihs", r"Mongolian within-breed $|iHS|$", r"Mean $|iHS|$", False, 1.75, (0.0, 4.15)),
-        (axes[1], "b", fst_hu, "CHROM", "BIN_START", "val", r"Mongolian vs. Hu ($F_{\mathrm{ST}}$)", r"Weighted $F_{\mathrm{ST}}$", False, 0.085, (-0.01, 0.56)),
-        (axes[2], "c", xp_hu, "chr", "win", "mean_xpehh", r"Mongolian vs. Hu (XP-EHH; negative = Hu sweep)", "Mean XP-EHH", True, 2.0, (-7.2, 6.2)),
-        (axes[3], "d", fst_ef, "CHROM", "BIN_START", "val", r"Mongolian vs. East Friesian ($F_{\mathrm{ST}}$)", r"Weighted $F_{\mathrm{ST}}$", False, 0.42, (-0.02, 1.15)),
+        (axes[0], "a", ihs, "chr", "win", "mean_abs_ihs", r"MG within-breed $|iHS|$", r"Mean $|iHS|$", False, 1.75, (0.0, 4.15)),
+        (axes[1], "b", fst_hu, "CHROM", "BIN_START", "val", r"MG vs. Hu ($F_{\mathrm{ST}}$)", r"Weighted $F_{\mathrm{ST}}$", False, 0.085, (-0.01, 0.56)),
+        (axes[2], "c", xp_hu, "chr", "win", "mean_xpehh", r"MG vs. Hu (XP-EHH; negative = Hu sweep)", "Mean XP-EHH", True, 2.0, (-7.2, 6.2)),
+        (axes[3], "d", fst_ef, "CHROM", "BIN_START", "val", r"MG vs. East Friesian ($F_{\mathrm{ST}}$)", r"Weighted $F_{\mathrm{ST}}$", False, 0.42, (-0.02, 1.15)),
     ]
 
     highlights = [

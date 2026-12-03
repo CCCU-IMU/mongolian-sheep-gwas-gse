@@ -237,10 +237,10 @@ def main():
         axB1, IDIR / "imp_ewe_CG.assoc.txt", 18, 11652243, 0.50,
         ld_ewe, 11652243,
         r"$\it{ewe\_CG}$ imputed (OAR18:11.65 Mb)" + "\n" + "SuSiE 95% CS: 5 SNPs (2.0 kb, adj. BW)",
-        show_ld_leg=True, ld_title="Mongolian LD",
+        show_ld_leg=True, ld_title="MG LD",
     )
     axB1.annotate(
-        "52-bp DEL (389 bp)\nMongolian WGS r²=0.20–0.23",
+        "52-bp DEL (389 bp)\nMG WGS r²=0.20–0.23",
         xy=(11.651854, 0.45), xytext=(11.16, 4.7),
         fontsize=6.1, color="#C44536", fontweight="bold",
         arrowprops={"arrowstyle": "->", "color": "#C44536", "lw": 0.75},
@@ -341,7 +341,7 @@ def main():
 
     # Top: Matched adult ewe_CG comparison (Mongolian vs Hu ewes, NO meta diamond)
     axF.errorbar(r_ewe["disc_beta"], 3.35, xerr=1.96 * r_ewe["disc_se"], fmt="s",
-                 color="#4A81B0", capsize=2.6, ms=5.2, lw=1.35, label="Mongolian ewes (n=132)")
+                 color="#4A81B0", capsize=2.6, ms=5.2, lw=1.35, label="MG ewes (n=132)")
     axF.errorbar(r_ewe["hu_beta"], 2.70, xerr=1.96 * r_ewe["hu_se"], fmt="o",
                  color="#C45B4D", capsize=2.6, ms=5.2, lw=1.35, label="Hu ewes (n=278)")
     axF.text(8.9, 3.05, f"Matched adult trait\nHu P={r_ewe['hu_p_wald']:.2f}, $I^2$=97%",

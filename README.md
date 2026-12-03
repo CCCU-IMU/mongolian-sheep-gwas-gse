@@ -2,7 +2,7 @@
 
 Reproducible analysis scripts, statistical audit pipelines, and figure-generation code accompanying the manuscript:
 
-> **Genetic dissection of thoracic conformation and age-specific growth in Mongolian sheep using multi-trait GWAS and imputed sequence fine-mapping**  
+> **Genetic dissection of thoracic conformation and age-specific growth in Mongolia Sheep using multi-trait GWAS and imputed sequence fine-mapping**  
 > *(Submitted to Genetics Selection Evolution)*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -10,7 +10,7 @@ Reproducible analysis scripts, statistical audit pipelines, and figure-generatio
 ## Overview
 
 This repository provides the complete analysis code used to:
-1. Characterize population structure, genomic inbreeding ($F_{\text{ROH}}$), LD decay, and equal-size downsampled selection signatures across 470 sheep from four breeds (`Mongolian`, `Hu`, `Small-tailed Han`, `East Friesian`).
+1. Characterize population structure, genomic inbreeding ($F_{\text{ROH}}$), LD decay, and equal-size downsampled selection signatures across 470 sheep from four breeds (`Mongolia Sheep (MG)`, `Hu`, `Small-tailed Han`, `East Friesian`).
 2. Estimate SNP-based heritabilities ($h^2_{\text{SNP}}$) with exact REML profile-likelihood 95% confidence intervals, bivariate genetic correlations ($r_g$), and hierarchical multi-trait GWAS calibrated via a **10,000-replicate exact MultiTrans-style correlated joint null** across 46 raw (Stage 1) and 13 derived (Stage 2) phenotypes.
 3. Partition direct lamb vs. maternal dam genetic effects across matched lamb–dam pairs, evaluate leave-one-family-out (LOFO) and 1,000× family-cluster bootstrap stability, and model developmental trajectories via baseline-adjusted ANCOVA LMMs and a **5-parameter heteroscedastic Kronecker repeated-measures `SNP × Age` mixed model**.
 4. Perform cross-breed sequence imputation (Beagle v5.5 against Hu 300 WGS), 5-seed stratified chip-masking validation, target-cohort Mongolian-LD conditional GWAS and SuSiE IBSS fine-mapping, cross-breed LD phase persistence ($r_{\text{phase}}$) quantification, and **independent public Mongolian WGS non-chip truth & direct INDEL LD validation** (NGDC iSheep).

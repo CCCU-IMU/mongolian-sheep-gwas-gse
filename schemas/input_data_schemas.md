@@ -4,8 +4,8 @@ This repository distributes **analysis code and documentation only** (no individ
 
 ## 1. Genotypes
 - **600K SNP-array binary PLINK filesets** (`Oar_v3.1`):
-  - `four_breed_qc.{bed,bim,fam}`: 470 QC-passing sheep (`MAIN` 366, `HU` 29, `STH` 28, `EF` 47), 443,993 autosomal SNPs.
-  - `main_qc.{bed,bim,fam}`: 366 Mongolian sheep, 422,481 Mendelian-filtered autosomal SNPs (474,078 autosomal markers prior to per-trait MAF/missingness filtering in joint null simulations).
+  - `four_breed_qc.{bed,bim,fam}`: 470 QC-passing sheep (`MG` 366, `HU` 29, `STH` 28, `EF` 47), 443,993 autosomal SNPs.
+  - `main_qc.{bed,bim,fam}`: 366 Mongolia Sheep, 422,481 Mendelian-filtered autosomal SNPs (474,078 autosomal markers prior to per-trait MAF/missingness filtering in joint null simulations).
 - **Beagle v5.5 imputed regional VCFs** (`ARS-UI_Ramb_v2.0`):
   - `OAR18` (639,855 SNPs) and `OAR13` (723,607 SNPs) with `GT`, `DS`, and `INFO/DR2` fields (`DR2 >= 0.6`, `MAF >= 0.05`).
 

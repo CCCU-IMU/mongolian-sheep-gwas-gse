@@ -2,7 +2,7 @@
 
 This document specifies all software versions, methodological boundaries (**established software/frameworks vs. custom implementations**), random seeds, data schemas, and script execution order required to reproduce all analyses, figures, and tables in:
 
-> *Genetic dissection of thoracic conformation and age-specific growth in Mongolian sheep using multi-trait GWAS and imputed sequence fine-mapping* (submitted to *Genetics Selection Evolution*).
+> *Genetic dissection of thoracic conformation and age-specific growth in Mongolia Sheep using multi-trait GWAS and imputed sequence fine-mapping* (submitted to *Genetics Selection Evolution*).
 
 **Public Code Repository:** `https://github.com/CCCU-IMU/mongolian-sheep-gwas-gse`
 

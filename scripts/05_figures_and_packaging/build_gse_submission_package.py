@@ -117,9 +117,9 @@ def build_additional_file_1():
     pages = [
         ("Figure S1", FIG_SRC / "FigS1_plate_breed_qc.png",
          "Figure S1. Genotyping plate-batch quality control, leave-one-plate-out sensitivity, and four-breed allele frequencies. "
-         "a Effect allele (A1) frequencies of the three lead SNPs across 96-well Axiom genotyping plates P1-P5 in QC-filtered Mongolian sheep (n = 366), confirming absence of plate-batch artifacts (chi-square P = 0.964 for rs402620672; P = 0.482 for rs407051327). "
+         "a Effect allele (A1) frequencies of the three lead SNPs across 96-well Axiom genotyping plates P1-P5 in QC-filtered Mongolia Sheep (n = 366), confirming absence of plate-batch artifacts (chi-square P = 0.964 for rs402620672; P = 0.482 for rs407051327). "
          "b Leave-one-plate-out and plate-fixed-effect sensitivity analysis for rs402620672 on adult ewe chest girth (ewe_CG; beta +/- 95% CI, cm). "
-         "c Cross-breed A1 allele frequencies across Mongolian (MAIN, n = 366), Hu (HU, n = 29), Small-tailed Han (STH, n = 28), and East Friesian (EF, n = 47) sheep, including BMPR1B (FecB; Affx-280811112)."),
+         "c Cross-breed A1 allele frequencies across Mongolia Sheep (MG, n = 366), Hu (HU, n = 29), Small-tailed Han (STH, n = 28), and East Friesian (EF, n = 47) sheep, including BMPR1B (FecB; Affx-280811112)."),
         ("Figure S2", FIG_SRC / "FigS2_pheno_corr_meff.png",
          "Figure S2. Covariate-adjusted phenotypic residual correlation matrices and Li & Ji effective number of independent tests (Meff). "
          "a Scaled-square residual Pearson correlation matrix for the 8 adult ewe body conformation traits (Meff = 7.0). "
@@ -131,7 +131,7 @@ def build_additional_file_1():
          "Figure S4. Multi-model sensitivity overlaid Q-Q plots across four linear mixed and fixed model specifications. "
          "Observed versus expected -log10(P) values comparing Full GRM, Leave-One-Chromosome-Out (LOCO) GRM, Full GRM + 5 PCs, and LM + 5 PCs for a ewe_CG, b CG_3m, c BW_3m, and d BW_6m. Genomic inflation remains tightly controlled and lead allelic effects vary by <1% across GRM specifications."),
         ("Figure S5", s5_png,
-         "Figure S5. 600K SNP-array-level regional linkage disequilibrium (r^2) structure around the three prioritized QTL intervals in Mongolian sheep (Oar_v3.1). "
+         "Figure S5. 600K SNP-array-level regional linkage disequilibrium (r^2) structure around the three prioritized QTL intervals in Mongolia Sheep (Oar_v3.1). "
          "a OAR18:11.40 Mb (ewe_CG; rs402620672), b OAR18:14.29 Mb (CG_3m; SLCO3A1; rs407051327), c OAR13:66.81 Mb (BW_3m; LBP/BPI; rs401562393), and d OAR13:66.81 Mb (BW_6m). Compare with Figure 3b-d and Figure S9 for sequence-imputed fine-mapping resolution."),
         ("Figure S6", FIG_SRC / "FigS6_leave_one_family_out.png",
          "Figure S6. Leave-one-family-out (LOFO) sensitivity of lead allelic effects across ewe kinship clusters and lamb sire families. "
@@ -144,8 +144,8 @@ def build_additional_file_1():
          "a, b Age-specific allelic slopes (+/- 95% CI) from Kronecker additive-genetic plus permanent-environmental repeated-measures mixed models for SLCO3A1 on CG (omnibus 2-df P = 1.06e-7) and LBP/BPI on BW (omnibus 2-df P = 2.80e-12). "
          "c Baseline-adjusted ANCOVA LMM effects (+/- 95% CI) confirming true post-weaning attenuation at SLCO3A1 (CG_6m | CG_3m: P = 0.0481), sustained pre-weaning weight divergence at LBP/BPI, and null juvenile effects at the adult ewe locus rs402620672."),
         ("Figure S9", FIG_SRC / "FigS9_susie_finemapping.png",
-         "Figure S9. Target-cohort Mongolian-LD SuSiE IBSS fine-mapping and conditional GWAS across the three prioritized sequence-imputed loci (ARS-UI_Ramb_v2.0). "
-         "Top row: continuous-dosage marginal -log10(P) colored by Mongolian imputed LD (r^2). Middle row: SuSiE posterior inclusion probabilities (PIP) with 95% credible set (CS) variants highlighted in red (a OAR18:11.65 Mb ewe_CG adj. BW: 5-SNP 2.0-kb CS, min |r| = 1.00, top PIP = 0.28; b SLCO3A1 CG_3m: 18-SNP 1.3-kb CS, min |r| = 0.93, top PIP = 0.10; c LBP/BPI BW_3m: no purity-passing CS, top PIP = 0.02). Bottom row: conditional GWAS after conditioning on the lead imputed variant, confirming a single underlying signal per locus."),
+         "Figure S9. Target-cohort MG-LD SuSiE IBSS fine-mapping and conditional GWAS across the three prioritized sequence-imputed loci (ARS-UI_Ramb_v2.0). "
+         "Top row: continuous-dosage marginal -log10(P) colored by MG imputed LD (r^2). Middle row: SuSiE posterior inclusion probabilities (PIP) with 95% credible set (CS) variants highlighted in red (a OAR18:11.65 Mb ewe_CG adj. BW: 5-SNP 2.0-kb CS, min |r| = 1.00, top PIP = 0.28; b SLCO3A1 CG_3m: 18-SNP 1.3-kb CS, min |r| = 0.93, top PIP = 0.10; c LBP/BPI BW_3m: no purity-passing CS, top PIP = 0.02). Bottom row: conditional GWAS after conditioning on the lead imputed variant, confirming a single underlying signal per locus."),
     ]
 
     doc = pymupdf.open()
@@ -159,7 +159,7 @@ def build_additional_file_1():
         page = doc.new_page(width=A4_W, height=A4_H)
         page.insert_text(
             (margin_x, 28),
-            f"Additional file 1: Supplementary Figures (Mongolian Sheep 600K GWAS)   |   {short_title}",
+            f"Additional file 1: Supplementary Figures (Mongolia Sheep 600K GWAS)   |   {short_title}",
             fontsize=8.5, fontname="helv", color=(0.35, 0.35, 0.35),
         )
         page.draw_line((margin_x, 34), (A4_W - margin_x, 34), color=(0.8, 0.8, 0.8), width=0.6)
@@ -303,8 +303,8 @@ def build_tables():
             "Lead_rsID_Pos": "rs402620672 (18:11,397,385 / 11,652,243)",
             "A1_A2_AF": "C/T (0.581)",
             "Stage1_Primary_Result": "ewe_CG (n=132): +4.39 ± 0.72 cm, P=9.41e-9",
-            "Null10k_Stage1_Mod_All46": "Mod P=0.0183; 46-tr P=0.0908",
-            "Stage2_Derived_mvLMM_Longitudinal": "ewe_CG_adj_BW: +4.84 cm, P=1.32e-11 (comb59 P=0.0022); mvLMM thorax P=2.22e-9",
+            "Null10k_Stage1_Mod_All46": "Mod P=0.0277; 46-tr P=0.1331",
+            "Stage2_Derived_mvLMM_Longitudinal": "ewe_CG_adj_BW: +4.84 cm, P=1.32e-11 (comb59 P=0.0035); mvLMM thorax P=2.22e-9",
             "Stage3_SuSiE_CondGWAS_MongWGS": "1 signal (cond P=8.64e-3); 95% CS: 5 SNPs (2.0 kb, min |r|=0.996); 5/5 verified in Mong WGS",
         },
         {
@@ -313,7 +313,7 @@ def build_tables():
             "Lead_rsID_Pos": "rs407051327 (18:14,289,132 / 14,510,411)",
             "A1_A2_AF": "C/T (0.848)",
             "Stage1_Primary_Result": "CG_3m (n=139): +6.64 ± 1.13 cm, P=3.38e-8",
-            "Null10k_Stage1_Mod_All46": "Single P=0.0059; Mod P=0.1444",
+            "Null10k_Stage1_Mod_All46": "Single P=0.0097; Mod P=0.2250",
             "Stage2_Derived_mvLMM_Longitudinal": "SNP×Age P=1.06e-7; ANCOVA 3m|0m P=2.09e-8, 6m|3m P=0.048; CG_gain_0_3m P=7.60e-8; mvLMM P=9.95e-8",
             "Stage3_SuSiE_CondGWAS_MongWGS": "1 signal (cond P=1.71e-3); 95% CS: 18 SNPs (1.3 kb, min |r|=0.930); imp lead r2=0.75 in Mong WGS",
         },
@@ -355,7 +355,7 @@ def build_tables():
             "Hu300_Reg2Mb_Check": "min P=2.83e-4 (1.40 Mb; below reg. FWER)",
             "CrossBreed_Het_LD": "Developmental stage-specific (unpooled); OAR18 r_phase=0.95 -> 0.37",
             "SV300_and_MongWGS_INDEL_LD": "19-bp INS (189 bp inside CS): Mong WGS AF=0.53, direct r2=0.405; SV300 74-bp INS (334 bp, regional)",
-            "SheepGTEx_eQTL_Coloc": "SLCO3A1 Kidney (533 SNPs): PP.H2=0.881, PP.H4=0.063 (adult kidney cis-eQTL distinct)",
+            "SheepGTEx_eQTL_Coloc": "SLCO3A1 Kidney (533 SNPs): PP.H2=0.881, PP.H3=0.056, PP.H4=0.063 (no coloc support)",
         },
         {
             "Locus_rsID": "OAR13:66.81 Mb (LBP/BPI, rs401562393-G)",
@@ -373,13 +373,13 @@ def build_tables():
     t4 = pd.DataFrame([
         {
             "Evidence_Dimension": "Stage 1 Raw GWAS (10k FWER)",
-            "OAR18_11.40Mb_MCTP2": "ewe_CG P=9.41e-9; module FWER P=0.0183 (46-tr P=0.0908)",
-            "OAR18_14.29Mb_SLCO3A1": "CG_3m P=3.38e-8; single-trait P=0.0059 (mod P=0.1444)",
+            "OAR18_11.40Mb_MCTP2": "ewe_CG P=9.41e-9; module FWER P=0.0277 (46-tr P=0.1331)",
+            "OAR18_14.29Mb_SLCO3A1": "CG_3m P=3.38e-8; single-trait P=0.0097 (mod P=0.2250)",
             "OAR13_66.81Mb_LBP_BPI": "BW_3m/6m chip P=3.02e-5 / 5.54e-5; imp BW_3m P=1.97e-7",
         },
         {
             "Evidence_Dimension": "Stage 2 Derived & mvLMM (10k FWER)",
-            "OAR18_11.40Mb_MCTP2": "ewe_CG_adj_BW P=1.32e-11 (comb59 P=0.0022); mvLMM P=2.22e-9",
+            "OAR18_11.40Mb_MCTP2": "ewe_CG_adj_BW P=1.32e-11 (comb59 P=0.0035); mvLMM P=2.22e-9",
             "OAR18_14.29Mb_SLCO3A1": "CG_gain_0_3m #1 (P=7.60e-8); mvLMM 3m #1 (P=9.95e-8)",
             "OAR13_66.81Mb_LBP_BPI": "BW_gain_0_3m #1 genome-wide (P=5.81e-7)",
         },
@@ -402,7 +402,7 @@ def build_tables():
             "OAR13_66.81Mb_LBP_BPI": "Omnibus SNPxAge P=2.80e-12; sustained 3m->6m (ANCOVA 6m|3m P=0.27)",
         },
         {
-            "Evidence_Dimension": "Mongolian-LD Cond. GWAS & SuSiE",
+            "Evidence_Dimension": "MG-LD Cond. GWAS & SuSiE",
             "OAR18_11.40Mb_MCTP2": "1 signal; 95% CS: 5 SNPs (2.0 kb, min |r|=0.996, top PIP=0.279)",
             "OAR18_14.29Mb_SLCO3A1": "1 signal; 95% CS: 18 SNPs (1.3 kb, min |r|=0.930, top PIP=0.102)",
             "OAR13_66.81Mb_LBP_BPI": "1 broad LD block (87 SNPs r2>=0.8; diffuse PIP <= 0.037)",
@@ -422,7 +422,7 @@ def build_tables():
         {
             "Evidence_Dimension": "SheepGTEx Expression & Coloc",
             "OAR18_11.40Mb_MCTP2": "MCTP2 51/51 tissues; muscle co-expr LCORL r=+0.62, RUNX2 +0.52 (Liver cis-SNP gap)",
-            "OAR18_14.29Mb_SLCO3A1": "SLCO3A1 51/51; kidney SOX9 r=+0.63; adult kidney eQTL distinct (PP.H4=0.063)",
+            "OAR18_14.29Mb_SLCO3A1": "SLCO3A1 51/51; kidney SOX9 r=+0.63; no coloc support (PP.H2=0.881, PP.H3=0.056, PP.H4=0.063)",
             "OAR13_66.81Mb_LBP_BPI": "BPI 51/51 tissues (LBP 0/51); conserved LPS innate-immune candidate",
         },
         {
@@ -443,9 +443,9 @@ def build_tables():
     wb_main.remove(wb_main.active)
     for sname, df, title in [
         ("Table_1_Pheno_h2", t1, "Table 1. Summary statistics, GCTA GREML SNP heritabilities, and exact REML profile-likelihood 95% CIs for 18 core traits."),
-        ("Table_2_Core_QTLs", t2, "Table 2. Prioritized QTL intervals across Stage 1 (10,000x null), Stage 2 (derived/mvLMM), and Stage 3 (Mongolian-LD SuSiE fine-mapping)."),
+        ("Table_2_Core_QTLs", t2, "Table 2. Prioritized QTL intervals across Stage 1 (10,000x null), Stage 2 (derived/mvLMM), and Stage 3 (MG-LD SuSiE fine-mapping)."),
         ("Table_3_CrossBreed_SV_Coloc", t3, "Table 3. Cross-breed evaluation in Hu 300 WGS (matched vs. exploratory adult proxy), regional SV300 annotation, and SheepGTEx colocalization."),
-        ("Table_4_Evidence_Matrix", t4, "Table 4. Multi-dimensional evidence-tier synthesis across the three prioritized Mongolian sheep QTL intervals."),
+        ("Table_4_Evidence_Matrix", t4, "Table 4. Multi-dimensional evidence-tier synthesis across the three prioritized Mongolia Sheep QTL intervals."),
     ]:
         ws = wb_main.create_sheet(sname)
         style_sheet(ws, df, title)
@@ -557,7 +557,7 @@ def build_tables():
          "PP_H2": np.nan, "PP_H3": np.nan, "PP_H4": np.nan},
         {"tissue": "Kidney", "focal_gene": "SLCO3A1", "n_samples": 171, "covariate_rank": 20, "df_resid": 150,
          "cis_window": "TSS +-1 Mb", "n_cis_snps_in_gtex": 712, "n_gwas_overlap": 533,
-         "coloc_status": "Non-colocalized (distinct signals: eQTL-only PP.H2=0.881)",
+         "coloc_status": "No colocalization support (eQTL-only PP.H2=0.881, PP.H3=0.056, PP.H4=0.063; 0/533 overlap in 14.50-14.52 Mb)",
          "PP_H2": 0.881, "PP_H3": 0.056, "PP_H4": 0.063},
     ])
     s17 = pd.concat([
@@ -593,9 +593,9 @@ def build_tables():
         {"Sheet": "Table_S11_PhenoMap_DirMat", "Description": "Explicit phenotype-to-genotype genetic mapping (direct vs. maternal) and matched lamb-dam joint LMM (y_lamb ~ SNP_lamb + SNP_dam + GRM, n=126-127 pairs)."},
         {"Sheet": "Table_S12_LOFO_Bootstrap", "Description": "Complete lead-SNP genotype summaries, leave-one-family-out (LOFO) sensitivity, and 1,000-replicate family-cluster bootstrap 95% CIs for beta and PVE."},
         {"Sheet": "Table_S13_Longitudinal_Mix", "Description": "Kronecker repeated-measures SNP x Age mixed model (n=138 lambs x 3 ages) and baseline-adjusted ANCOVA LMM validation (including rs402620672 juvenile negative control)."},
-        {"Sheet": "Table_S14_SuSiE_CondGWAS", "Description": "Stage 3 regional Meff FWER thresholds, Mongolian-LD conditional GWAS, SuSiE IBSS 95% credible sets, and variants with PIP >= 0.01."},
+        {"Sheet": "Table_S14_SuSiE_CondGWAS", "Description": "Stage 3 regional Meff FWER thresholds, MG-LD conditional GWAS, SuSiE IBSS 95% credible sets, and variants with PIP >= 0.01."},
         {"Sheet": "Table_S15_Masking_5Seed", "Description": "Five-seed sequence imputation masking accuracy (r^2, dosage concordance, hardcall accuracy, non-ref sensitivity) stratified by MAF, local LD quartile, and genotype class."},
-        {"Sheet": "Table_S16_LDPhase_GREMLCI", "Description": "Mongolian vs. Hu cross-breed LD phase correlation (r_phase) across distance bins, plus exact REML profile-likelihood 95% CIs for univariate h2 and bivariate r_g."},
+        {"Sheet": "Table_S16_LDPhase_GREMLCI", "Description": "MG vs. Hu cross-breed LD phase correlation (r_phase) across distance bins, plus exact REML profile-likelihood 95% CIs for univariate h2 and bivariate r_g."},
         {"Sheet": "Table_S17_SelDown_Audits", "Description": "10-replicate equal-size (n=28) downsampling Fst stability, SheepGTEx eQTL/colocalization provenance, SV300 sample-ID audit, and 24-anchor gene list audit."},
         {"Sheet": "Table_S18_MongWGS_TruthVal", "Description": "Independent public Mongolian WGS (iSheep, n=23 Core / n=38 Extended) non-chip imputation truth validation (GQ>=20 DP>=6), SuSiE CS variant-by-variant recovery, and direct individual-level INDEL/52-bp DEL LD audit."},
     ])
@@ -617,9 +617,9 @@ def build_tables():
         ("Table_S11_PhenoMap_DirMat", s11, "Table S11. Phenotype-to-genotype direct/maternal mapping and matched lamb-dam joint LMM (n = 126-127 pairs)."),
         ("Table_S12_LOFO_Bootstrap", s12, "Table S12. Lead SNP genotype statistics, LOFO sensitivity, and 1,000x family-cluster bootstrap 95% CIs."),
         ("Table_S13_Longitudinal_Mix", s13, "Table S13. Longitudinal Kronecker repeated-measures SNP x Age mixed model and baseline-adjusted ANCOVA LMM."),
-        ("Table_S14_SuSiE_CondGWAS", s14, "Table S14. Stage 3 regional Meff, Mongolian-LD conditional GWAS, SuSiE IBSS 95% credible sets, and PIP >= 0.01 SNPs."),
+        ("Table_S14_SuSiE_CondGWAS", s14, "Table S14. Stage 3 regional Meff, MG-LD conditional GWAS, SuSiE IBSS 95% credible sets, and PIP >= 0.01 SNPs."),
         ("Table_S15_Masking_5Seed", s15, "Table S15. Five-seed MAF-, LD-quartile-, and genotype-class-stratified sequence imputation masking validation."),
-        ("Table_S16_LDPhase_GREMLCI", s16, "Table S16. Cross-breed LD phase correlation (r_phase, MAIN vs HU) and exact REML profile-likelihood 95% CIs."),
+        ("Table_S16_LDPhase_GREMLCI", s16, "Table S16. Cross-breed LD phase correlation (r_phase, MG vs HU) and exact REML profile-likelihood 95% CIs."),
         ("Table_S17_SelDown_Audits", s17, "Table S17. Equal-size (n=28) downsampling Fst stability, SheepGTEx eQTL provenance, SV300 ID audit, and 24-anchor gene list."),
         ("Table_S18_MongWGS_TruthVal", s18, "Table S18. Independent public Mongolian WGS (iSheep, n=23/38) non-chip imputation validation, SuSiE CS recovery, and direct INDEL/52-bp DEL LD audit."),
     ]

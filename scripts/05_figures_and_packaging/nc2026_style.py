@@ -22,12 +22,12 @@ BREED_COLS = {
     "EF": "#DF9A57",    # warm amber
 }
 BREED_LABELS = {
-    "MAIN": "Mongolian (n = 366)",
+    "MAIN": "Mongolia Sheep (MG, n = 366)",
     "HU": "Hu (n = 29)",
     "STH": "Small-tailed Han (n = 28)",
     "EF": "East Friesian (n = 47)",
 }
-BREED_SHORT = {"MAIN": "Mongolian", "HU": "Hu", "STH": "STH", "EF": "EF"}
+BREED_SHORT = {"MAIN": "MG", "HU": "Hu", "STH": "STH", "EF": "EF"}
 
 # NC 2026 Fig. 7d QQ colors
 QQ_CORAL = "#DF7E7E"

@@ -247,7 +247,7 @@ def make_figs9():
                 Patch(color="#57B482", label="0.4–0.6"),
                 Patch(color="#4A81B0", label="0.2–0.4"),
             ]
-            ax0.legend(handles=patches, title="Mongolian LD", loc="upper left", frameon=False, fontsize=6.3, title_fontsize=6.6)
+            ax0.legend(handles=patches, title="MG LD", loc="upper left", frameon=False, fontsize=6.3, title_fontsize=6.6)
         ax0.set_title(title, fontsize=8.2, fontweight="bold", loc="left", pad=4)
         panel_letter(ax0, chr(ord("a") + ci), x=-0.16, y=1.08)
 
