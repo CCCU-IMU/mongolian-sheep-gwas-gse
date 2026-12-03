@@ -13,24 +13,25 @@ Mongolian Fat-Tailed Lineage (+ Tan, Lanzhou Large-tailed, Altay; excluding Hu s
    the 50-54 bp DEL at 11,651,853/11,651,840 matching SV300's 52-bp DEL 389 bp away) and
    rs407051327 (SLCO3A1), computing exact Mongolian AF and individual-level LD (r^2, signed r).
 """
+import argparse
 import bisect
 import gzip
+import os
 import subprocess
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path("/share/org/BGI/bgi_zhangsch/projects/mongolia_sheep_gwas/q2_upgrade_20261201")
-ENVS = Path("/share/org/BGI/bgi_zhangsch/miniforge3/envs")
-BEAGLE = str(ENVS / "simgwas/bin/beagle")
-BCF = str(ENVS / "simgwas/bin/bcftools")
+ROOT = Path(os.environ.get("GWAS_ROOT", "."))
+BEAGLE = os.environ.get("BEAGLE_BIN", "beagle")
+BCF = os.environ.get("BCFTOOLS_BIN", "bcftools")
 ISHEEP = ROOT / "isheep_355"
 IMP = ROOT / "jobA_impute"
 CHAIN = ROOT / "inputs/oviAri4ToGCF_016772045.1.over.chain.gz"
 WORK = ROOT / "gse_rev_work/mong_wgs_val"
 OUT = ROOT / "results/gse_revision"
-WORK.mkdir(parents=True, exist_ok=True)
-OUT.mkdir(parents=True, exist_ok=True)
+MIN_GQ = 20
+MIN_DP = 6
 
 COMP = {"A": "T", "T": "A", "C": "G", "G": "C"}
 CHR_MAP = {"18": ("chr18", "NC_056071.1"), "13": ("chr13", "NC_056066.1")}
@@ -97,6 +98,23 @@ def parse_gt_any_alt(gt_field: str) -> float:
     sep = "|" if "|" in gt else "/"
     a, b = gt.split(sep)[:2]
     return float((a != "0")) + float((b != "0"))
+
+
+def parse_gt_filtered(sample_field: str, gq_idx: int, dp_idx: int, min_gq: int = 20, min_dp: int = 6) -> float:
+    """Return alt-allele dosage only if genotype passes GQ >= min_gq and DP >= min_dp."""
+    sub = sample_field.split(":")
+    v = parse_gt(sub[0])
+    if not np.isfinite(v):
+        return np.nan
+    if gq_idx >= 0 and gq_idx < len(sub):
+        gq_s = sub[gq_idx]
+        if gq_s in (".", "") or float(gq_s) < min_gq:
+            return np.nan
+    if dp_idx >= 0 and dp_idx < len(sub):
+        dp_s = sub[dp_idx]
+        if dp_s in (".", "") or float(dp_s) < min_dp:
+            return np.nan
+    return v
 
 
 def load_ref_sites(ref_vcf: Path):
@@ -211,16 +229,24 @@ def run_chrom_validation(chrom: str, core_ids: list, ext_ids: list):
             else:
                 continue
 
+            fmt_fields = parts[8].split(":")
+            gq_i = fmt_fields.index("GQ") if "GQ" in fmt_fields else -1
+            dp_i = fmt_fields.index("DP") if "DP" in fmt_fields else -1
             gts = np.empty(len(col_idx), dtype=np.float32)
+            gts_hq = np.empty(len(col_idx), dtype=np.float32)
             for k, ci in enumerate(col_idx):
                 v = parse_gt(parts[ci])
+                vhq = parse_gt_filtered(parts[ci], gq_i, dp_i, MIN_GQ, MIN_DP)
                 if flip and np.isfinite(v):
                     v = 2.0 - v
+                if flip and np.isfinite(vhq):
+                    vhq = 2.0 - vhq
                 gts[k] = v
+                gts_hq[k] = vhq
             if np.isnan(gts).mean() > 0.15:
                 continue
             seen_pos.add(r2pos)
-            lifted_records.append((r2pos, ref_h, alt_h, r2pos in chip_sites, gts))
+            lifted_records.append((r2pos, ref_h, alt_h, r2pos in chip_sites, gts, gts_hq))
 
     lifted_records.sort(key=lambda x: x[0])
     n_tot = len(lifted_records)
@@ -253,6 +279,7 @@ def run_chrom_validation(chrom: str, core_ids: list, ext_ids: list):
     core_idx = [i for i, s in enumerate(uniq_samples) if s in core_set]
     ext_idx = list(range(len(uniq_samples)))
     gt_mat = gt_mat_all[:, keep_mask]
+    gt_mat_hq = np.vstack([r[5] for r in lifted_records])[:, keep_mask]
     print(f"OAR{chrom}: Unique samples: Core Mongolian n={len(core_idx)}, Extended Mongolian-lineage n={len(ext_idx)}", flush=True)
 
     # Write CHIP-ONLY VCF for Beagle v5.5 imputation against Hu300 ref!
@@ -263,7 +290,7 @@ def run_chrom_validation(chrom: str, core_ids: list, ext_ids: list):
         out_f.write('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n')
         out_f.write("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t" + "\t".join(uniq_samples) + "\n")
         gt_str_map = {0.0: "0/0", 1.0: "0/1", 2.0: "1/1"}
-        for r_i, (r2pos, ref_h, alt_h, is_chip, _) in enumerate(lifted_records):
+        for r_i, (r2pos, ref_h, alt_h, is_chip, _, _) in enumerate(lifted_records):
             if not is_chip:
                 continue
             vals = [gt_str_map.get(float(v), "./.") if np.isfinite(v) else "./." for v in gt_mat[r_i]]
@@ -401,7 +428,30 @@ def run_chrom_validation(chrom: str, core_ids: list, ext_ids: list):
                         "hc_acc": float(hc[idx]) if np.isfinite(hc[idx]) else np.nan,
                     })
 
-    return summary_rows, focal_rows, uniq_samples
+    gq20_rows = []
+    for cname, sidx in [("Core_Mongolian_GQ20", core_idx), ("Ext_Mongolian_GQ20", ext_idx)]:
+        t_hq = gt_mat_hq[:, sidx]
+        d_sub = ds_mat[:, sidx]
+        af_h, r2_h, dc_h, hc_h, nrs_h = eval_pair_metrics(t_hq, d_sub)
+        maf_h = np.minimum(af_h, 1.0 - af_h)
+        nonchip_h = (~is_chip_arr) & np.isfinite(r2_h)
+        for fname, fm in [
+            ("nonchip_MAF>=0.05_DR2>=0.6", nonchip_h & (maf_h >= 0.05) & (dr2_arr >= 0.6)),
+            ("nonchip_MAF>=0.05_DR2>=0.8", nonchip_h & (maf_h >= 0.05) & (dr2_arr >= 0.8)),
+            ("nonchip_MAF>=0.20_DR2>=0.8", nonchip_h & (maf_h >= 0.20) & (dr2_arr >= 0.8)),
+        ]:
+            if fm.sum() == 0:
+                continue
+            gq20_rows.append({
+                "chrom": f"OAR{chrom}", "cohort": cname, "stratum": fname,
+                "n_snps": int(fm.sum()),
+                "mean_r2": round(float(np.nanmean(r2_h[fm])), 4),
+                "median_r2": round(float(np.nanmedian(r2_h[fm])), 4),
+                "dos_conc": round(float(np.nanmean(dc_h[fm])), 4),
+                "hc_acc": round(float(np.nanmean(hc_h[fm])), 4),
+                "nonref_sens": round(float(np.nanmean(nrs_h[fm])), 4),
+            })
+    return summary_rows, gq20_rows, focal_rows, uniq_samples
 
 
 def run_indel_ld_audit(core_ids: list, ext_ids: list, uniq_ext: list):
@@ -512,24 +562,50 @@ def run_indel_ld_audit(core_ids: list, ext_ids: list, uniq_ext: list):
 
 
 def main():
+    global ROOT, BEAGLE, BCF, ISHEEP, IMP, CHAIN, WORK, OUT, MIN_GQ, MIN_DP
+    ap = argparse.ArgumentParser(description="Independent Mongolia Sheep WGS non-chip imputation truth & INDEL LD validation")
+    ap.add_argument("--root", type=Path, default=ROOT)
+    ap.add_argument("--isheep-dir", type=Path, default=None)
+    ap.add_argument("--imp-dir", type=Path, default=None)
+    ap.add_argument("--chain", type=Path, default=None)
+    ap.add_argument("--work-dir", type=Path, default=None)
+    ap.add_argument("--outdir", type=Path, default=None)
+    ap.add_argument("--beagle", default=BEAGLE)
+    ap.add_argument("--bcftools", default=BCF)
+    ap.add_argument("--min-gq", type=int, default=20)
+    ap.add_argument("--min-dp", type=int, default=6)
+    args = ap.parse_args()
+    ROOT = args.root
+    ISHEEP = args.isheep_dir or (ROOT / "isheep_355")
+    IMP = args.imp_dir or (ROOT / "jobA_impute")
+    CHAIN = args.chain or (ROOT / "inputs/oviAri4ToGCF_016772045.1.over.chain.gz")
+    WORK = args.work_dir or (ROOT / "gse_rev_work/mong_wgs_val")
+    OUT = args.outdir or (ROOT / "results/gse_revision")
+    BEAGLE, BCF = args.beagle, args.bcftools
+    MIN_GQ, MIN_DP = args.min_gq, args.min_dp
+    WORK.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+
     core_df = pd.read_csv(ISHEEP / "isheep_mongolian_core.tsv", sep="\t")
     ext_df = pd.read_csv(ISHEEP / "isheep_mongolian_ext.tsv", sep="\t")
     core_ids = core_df["sample"].tolist()
     ext_ids = ext_df["sample"].tolist()
 
-    all_sum = []
-    all_foc = []
+    all_sum, all_gq20, all_foc = [], [], []
     uniq_ext_18 = None
     for ch in ["18", "13"]:
-        s_rows, f_rows, uniq_s = run_chrom_validation(ch, core_ids, ext_ids)
+        s_rows, gq_rows, f_rows, uniq_s = run_chrom_validation(ch, core_ids, ext_ids)
         all_sum.extend(s_rows)
+        all_gq20.extend(gq_rows)
         all_foc.extend(f_rows)
         if ch == "18":
             uniq_ext_18 = uniq_s
 
     sum_df = pd.DataFrame(all_sum)
+    gq_df = pd.DataFrame(all_gq20)
     foc_df = pd.DataFrame(all_foc)
     sum_df.to_csv(OUT / "mongolian_wgs_nonchip_imputation_summary.tsv", sep="\t", index=False)
+    gq_df.to_csv(OUT / "mongolian_wgs_nonchip_gq20_summary.tsv", sep="\t", index=False)
     foc_df.to_csv(OUT / "mongolian_wgs_susie_cs_recovery.tsv", sep="\t", index=False)
     print("\n=== NON-CHIP MONGOLIAN WGS IMPUTATION SUMMARY ===")
     print(sum_df[sum_df["stratum"].str.contains("MAF>=0.05_DR2>=0.6|region_500kb")].to_string(index=False))

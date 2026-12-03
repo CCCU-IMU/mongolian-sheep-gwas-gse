@@ -8,16 +8,17 @@ Local P0/P1 Precision-Revision Statistical Suite for GSE:
 5. P1 #8: Longitudinal ANCOVA LMM + Kronecker Animal+PE Repeated-Measures SNP x Age Mixed Model (138 lambs x 3 ages)
 6. P1 #9: Complete lead-SNP stats table + SheepGTEx anchor-gene audit + Evidence-Tier Matrix
 """
+import argparse
+import os
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 from scipy.stats import chi2, f as f_dist, norm, t as t_dist
 
-ROOT = Path("/Users/cccu/Documents/Mongolia Sheep GWAS")
+ROOT = Path(os.environ.get("GWAS_ROOT", "/Users/cccu/Documents/Mongolia Sheep GWAS"))
 ENH = ROOT / "15 GWAS_投稿增强"
-OUT = ENH / "07_gse_revision_stats"
-OUT.mkdir(parents=True, exist_ok=True)
+OUT = ENH / "07_gse_revision_stats" 
 
 GRID = 10 ** np.linspace(-5, 5, 101)
 
@@ -178,6 +179,15 @@ def build_kinship_clusters(ids: list, rel_df: pd.DataFrame, thresh: float = 0.08
 
 
 def main():
+    global ROOT, ENH, OUT
+    ap = argparse.ArgumentParser(description="Direct-vs-maternal LMM, profile-likelihood CIs, LOFO/bootstrap, ANCOVA & Kronecker SNP×Age mixed models")
+    ap.add_argument("--root", type=Path, default=ROOT)
+    ap.add_argument("--outdir", type=Path, default=None)
+    args, _ = ap.parse_known_args()
+    ROOT = args.root
+    ENH = ROOT / "15 GWAS_投稿增强"
+    OUT = args.outdir or (ENH / "07_gse_revision_stats")
+    OUT.mkdir(parents=True, exist_ok=True)
     lead_snps = ["Affx-281248846", "Affx-281082511", "Affx-281259262"]
     snp_names = {
         "Affx-281248846": "OAR18:11.40Mb (rs402620672)",

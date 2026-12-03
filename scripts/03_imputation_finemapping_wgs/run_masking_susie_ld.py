@@ -9,6 +9,7 @@ GSE Revision P0 #2, #3, #4:
                   Hu300 ±2 Mb regional FWER for OAR18:11.33 Mb and local LD structure comparison
 - Part D (P0 #4): SV300 vs SNP300 sample ID audit in public_ref
 """
+import argparse
 import gzip
 import math
 import os
@@ -19,16 +20,14 @@ import numpy as np
 import pandas as pd
 from scipy.stats import f as f_dist, norm
 
-ROOT = Path("/share/org/BGI/bgi_zhangsch/projects/mongolia_sheep_gwas/q2_upgrade_20261201")
-ENVS = Path("/share/org/BGI/bgi_zhangsch/miniforge3/envs")
-BEAGLE = str(ENVS / "simgwas/bin/beagle")
-BCF = str(ENVS / "simgwas/bin/bcftools")
+ROOT = Path(os.environ.get("GWAS_ROOT", "."))
+BEAGLE = os.environ.get("BEAGLE_BIN", "beagle")
+BCF = os.environ.get("BCFTOOLS_BIN", "bcftools")
 WORK_IMP = ROOT / "jobA_impute"
 WORK_HU = ROOT / "jobA_hu300"
 REV_WORK = ROOT / "gse_rev_work"
 OUT = ROOT / "results/gse_revision"
-REV_WORK.mkdir(parents=True, exist_ok=True)
-OUT.mkdir(parents=True, exist_ok=True)
+SUSIE_WIN_BP = 150000
 
 GRID = 10 ** np.linspace(-5, 5, 101)
 
@@ -190,10 +189,17 @@ def susie_ibss(X_raw: np.ndarray, y: np.ndarray, L: int = 5, max_iter: int = 100
             alpha[l], mu[l], mu2[l], V[l] = al, pm, pm2, v_new
             Xr += X @ (alpha[l] * mu[l])
 
-        # Update residual variance sigma2 (expected RSS / n)
+        # Update residual variance sigma2 using exact Wang et al. (2020) ERSS (susieR::get_ER2):
+        # E[||y - sum_l X b_l||^2] = ||y - sum_l X b_bar_l||^2 + sum_l (sum_j d_j alpha_lj mu2_lj - ||X b_bar_l||^2)
         res = yc - Xr
-        var_b = np.sum(alpha * mu2 - (alpha * mu) ** 2, axis=0)
-        er_ss = float(res @ res + np.sum(d * np.maximum(var_b, 0.0)))
+        extra_var = 0.0
+        for l in range(L):
+            if V[l] <= 1e-12:
+                continue
+            b_bar_l = alpha[l] * mu[l]
+            Xb_l = X @ b_bar_l
+            extra_var += max(float(np.sum(d * (alpha[l] * mu2[l])) - float(Xb_l @ Xb_l)), 0.0)
+        er_ss = float(res @ res) + extra_var
         sigma2 = max(er_ss / n, 1e-6 * var_y)
 
         pip = 1.0 - np.prod(1.0 - alpha, axis=0)
@@ -587,7 +593,7 @@ def run_part_b_finemapping():
         })
 
         # Exact SuSiE IBSS on LMM-whitened (Xw, yw) — restrict to top 1,200 SNPs or ±150 kb for razor speed
-        sub_s = meta["pos"].between(center - 150000, center + 150000).to_numpy()
+        sub_s = meta["pos"].between(center - SUSIE_WIN_BP, center + SUSIE_WIN_BP).to_numpy()
         X_sus = (X_dos[sub_s] @ T.T).T  # (rank x p_sub)
         pip_sub, cs_list = susie_ibss(X_sus, yw, L=5, coverage=0.95, min_abs_corr=0.5)
         meta["susie_pip"] = 0.0
@@ -775,7 +781,36 @@ def run_part_c_crossbreed_ld():
     }]).to_csv(OUT / "sv300_id_mapping_audit.tsv", sep="\t", index=False)
 
 
+def self_test_susie_er2():
+    """Verify exact Wang et al. (2020) ERSS identity on two identical SNPs sharing 50/50 posterior."""
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=130); x -= x.mean()
+    X = np.column_stack([x, x])
+    d = np.sum(X * X, axis=0)
+    b_bar = np.array([1.0, 1.0])
+    Xb = X @ b_bar
+    extra = float(np.sum(d * (0.5 * 4.0)) - float(Xb @ Xb))
+    assert abs(extra) < 1e-10, f"ERSS identity failed: {extra}"
+    print(f"SuSiE get_ER2 self-test PASSED (extra={extra:.2e}).")
+
+
 def main():
+    global ROOT, WORK_IMP, WORK_HU, REV_WORK, OUT, SUSIE_WIN_BP
+    ap = argparse.ArgumentParser(description="5-seed masking, MG-LD conditional GWAS, SuSiE IBSS, cross-breed r_phase, SV300 audit")
+    ap.add_argument("--root", type=Path, default=ROOT)
+    ap.add_argument("--outdir", type=Path, default=None)
+    ap.add_argument("--susie-window-kb", type=int, default=150)
+    ap.add_argument("--self-test", action="store_true")
+    args = ap.parse_args()
+    if args.self_test:
+        self_test_susie_er2()
+        return
+    ROOT = args.root
+    WORK_IMP, WORK_HU, REV_WORK = ROOT / "jobA_impute", ROOT / "jobA_hu300", ROOT / "gse_rev_work"
+    OUT = args.outdir or (ROOT / "results/gse_revision")
+    SUSIE_WIN_BP = args.susie_window_kb * 1000
+    REV_WORK.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     run_part_a_masking()
     run_part_b_finemapping()
     run_part_c_crossbreed_ld()

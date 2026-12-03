@@ -217,7 +217,7 @@ def make_fig2():
     arr_s2 = -np.log10(np.clip(jn_npz["null_s2_all13"].astype(float), 1e-300, 1.0))
     arr_c59 = -np.log10(np.clip(jn_npz["null_comb59"].astype(float), 1e-300, 1.0))
     axB.hist(arr_s1, bins=38, density=True, color="#4A81B0", edgecolor="white", alpha=0.38,
-             label="Stage 1: 46 raw traits (10,000×)")
+             label="Stage 1: 42 continuous traits (10,000×)")
     axB.hist(arr_s2, bins=34, density=True, color="#DF9A57", edgecolor="white", alpha=0.40,
              label="Stage 2: 13 derived traits (10,000×)")
     q95_s1 = float(np.quantile(arr_s1, 0.95))
@@ -242,13 +242,13 @@ def make_fig2():
 
     ann_box = {"boxstyle": "round,pad=0.16", "fc": (1, 1, 1, 0.94), "ec": "none"}
     axB.annotate(
-        "Stage 2: ewe_CG adj. BW\n" + r"$P=1.32\times 10^{-11}$" + "\ncomb59 P = 0.0035",
+        "Stage 2: ewe_CG adj. BW\n" + r"$P=1.32\times 10^{-11}$" + "\ncomb55 P = 0.0034",
         xy=(x_adj, vline_top * 0.84), xytext=(10.58, vline_top * 0.84),
         fontsize=6.4, fontweight="bold", color="#C45B4D", ha="right", va="center",
         arrowprops={"arrowstyle": "->", "color": "#C45B4D", "lw": 0.85}, bbox=ann_box,
     )
     axB.annotate(
-        "Stage 1 Primary:\newe_CG (mod P = 0.028\n46-tr P = 0.133)",
+        "Stage 1 Primary:\newe_CG (mod P = 0.028\n42-tr P = 0.124)",
         xy=(x_ewe, vline_top * 0.50), xytext=(8.52, vline_top * 0.50),
         fontsize=6.4, fontweight="bold", color="#4A81B0", ha="left", va="center",
         arrowprops={"arrowstyle": "->", "color": "#4A81B0", "lw": 0.85}, bbox=ann_box,

@@ -303,8 +303,8 @@ def build_tables():
             "Lead_rsID_Pos": "rs402620672 (18:11,397,385 / 11,652,243)",
             "A1_A2_AF": "C/T (0.581)",
             "Stage1_Primary_Result": "ewe_CG (n=132): +4.39 ± 0.72 cm, P=9.41e-9",
-            "Null10k_Stage1_Mod_All46": "Mod P=0.0277; 46-tr P=0.1331",
-            "Stage2_Derived_mvLMM_Longitudinal": "ewe_CG_adj_BW: +4.84 cm, P=1.32e-11 (comb59 P=0.0035); mvLMM thorax P=2.22e-9",
+            "Null10k_Stage1_Mod_All46": "Mod P=0.0277; 42-tr P=0.1244",
+            "Stage2_Derived_mvLMM_Longitudinal": "ewe_CG_adj_BW: +4.84 cm, P=1.32e-11 (comb55 P=0.0034); mvLMM thorax P=2.22e-9",
             "Stage3_SuSiE_CondGWAS_MongWGS": "1 signal (cond P=8.64e-3); 95% CS: 5 SNPs (2.0 kb, min |r|=0.996); 5/5 verified in Mong WGS",
         },
         {
@@ -373,13 +373,13 @@ def build_tables():
     t4 = pd.DataFrame([
         {
             "Evidence_Dimension": "Stage 1 Raw GWAS (10k FWER)",
-            "OAR18_11.40Mb_MCTP2": "ewe_CG P=9.41e-9; module FWER P=0.0277 (46-tr P=0.1331)",
+            "OAR18_11.40Mb_MCTP2": "ewe_CG P=9.41e-9; module FWER P=0.0277 (42-tr P=0.1244)",
             "OAR18_14.29Mb_SLCO3A1": "CG_3m P=3.38e-8; single-trait P=0.0097 (mod P=0.2250)",
             "OAR13_66.81Mb_LBP_BPI": "BW_3m/6m chip P=3.02e-5 / 5.54e-5; imp BW_3m P=1.97e-7",
         },
         {
             "Evidence_Dimension": "Stage 2 Derived & mvLMM (10k FWER)",
-            "OAR18_11.40Mb_MCTP2": "ewe_CG_adj_BW P=1.32e-11 (comb59 P=0.0035); mvLMM P=2.22e-9",
+            "OAR18_11.40Mb_MCTP2": "ewe_CG_adj_BW P=1.32e-11 (comb55 P=0.0034); mvLMM P=2.22e-9",
             "OAR18_14.29Mb_SLCO3A1": "CG_gain_0_3m #1 (P=7.60e-8); mvLMM 3m #1 (P=9.95e-8)",
             "OAR13_66.81Mb_LBP_BPI": "BW_gain_0_3m #1 genome-wide (P=5.81e-7)",
         },
@@ -580,7 +580,7 @@ def build_tables():
     ], ignore_index=True)
 
     contents = pd.DataFrame([
-        {"Sheet": "Table_S1_Stage1_Null10k", "Description": "Stage 1: 46 raw traits minimum P-values and 10,000-replicate correlated joint null empirical P-values (single-trait, module, 46-trait, and combined 59-trait) with Monte Carlo SE and 95% CIs."},
+        {"Sheet": "Table_S1_Stage1_Null10k", "Description": "Stage 1: 42 continuous raw traits minimum P-values and 10,000-replicate correlated joint null empirical P-values (single-trait, module, 46-trait, and combined 59-trait) with Monte Carlo SE and 95% CIs."},
         {"Sheet": "Table_S2_4ModelSens", "Description": "Four-model sensitivity comparison (Full GRM, LOCO, GRM+PC5, LM+PC5) for lead and suggestive GWAS loci."},
         {"Sheet": "Table_S3_PlateQC", "Description": "Leave-one-plate-out and plate-fixed-effect sensitivity results for lead chest girth SNPs."},
         {"Sheet": "Table_S4_Breed4Div", "Description": "Four-breed genetic diversity summary (H_obs, F_het, F_ROH, ROH segments, windowed pi) across 470 sheep."},
@@ -604,7 +604,7 @@ def build_tables():
     wb_sup.remove(wb_sup.active)
     sheets = [
         ("Contents", contents, "Additional file 2. Supplementary Tables S1-S18 Index (Genetics Selection Evolution)."),
-        ("Table_S1_Stage1_Null10k", s1, "Table S1. Stage 1 (46 raw traits) 10,000-replicate correlated joint null calibration with Monte Carlo uncertainty."),
+        ("Table_S1_Stage1_Null10k", s1, "Table S1. Stage 1 (42 continuous raw traits) 10,000-replicate correlated joint null calibration with Monte Carlo uncertainty."),
         ("Table_S2_4ModelSens", s2, "Table S2. Four-model sensitivity comparison (Full GRM, LOCO, GRM+PC5, LM+PC5)."),
         ("Table_S3_PlateQC", s3_plate, "Table S3. Leave-one-plate-out and plate-fixed-effect LMM sensitivity analysis."),
         ("Table_S4_Breed4Div", s4_div, "Table S4. Four-breed genomic diversity, heterozygosity, ROH inbreeding (F_ROH), and pi summary (n = 470)."),

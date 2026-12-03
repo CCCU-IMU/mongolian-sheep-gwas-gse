@@ -282,8 +282,11 @@ def main():
             else:
                 der_df = derive_traits_lamb(ph)
         else:
+            # Restrict Gaussian LMM joint null to continuous conformation & maternal-birth traits
+            # (42 raw continuous traits across ewe_body [8], maternal_lamb1 [9], lamb_growth [25] + 13 derived = 55 total).
+            # The 4 sparse discrete litter-size traits (including LS_2018, n=18, 2 twins, exact permutation P=1.0)
+            # are excluded from Gaussian LMM joint null to prevent small-sample binary separation artifacts.
             orig_traits = [c for c in ph.columns if c.startswith(("ewe_", "lamb1_")) and c not in ("lamb1_year", "lamb1_n_lambs_recorded")]
-            orig_traits += ["LS_ever_twin", "LS_mean", "LS_2017", "LS_2018"]
             if der_file and Path(der_file).exists():
                 der_df = pd.read_csv(der_file, sep="\t").set_index("IID").reindex(ph.index)
                 der_cols = [c for c in ["ewe_size_PC1", "ewe_size_PC2", "ewe_CG_adj_BW"] if c in der_df.columns]
@@ -355,32 +358,30 @@ def main():
     lamb_s1 = [i for i, s in enumerate(lamb_specs) if s["stage"] == "Stage1_original"]
     lamb_s2 = [i for i, s in enumerate(lamb_specs) if s["stage"] == "Stage2_derived"]
 
-    # Stage 1 null distributions (46 original traits)
+    # Stage 1 null distributions (42 continuous conformation & growth raw traits)
     null_s1_ewe_body = ewe_mat[:, ewe_body].min(axis=1)
     null_s1_maternal = ewe_mat[:, ewe_mat_tr].min(axis=1)
-    null_s1_repro = ewe_mat[:, ewe_rep_tr].min(axis=1)
     null_s1_lamb = lamb_mat[:, lamb_s1].min(axis=1)
-    null_s1_all46 = np.minimum(ewe_mat[:, ewe_s1].min(axis=1), lamb_mat[:, lamb_s1].min(axis=1))
+    null_s1_cont42 = np.minimum.reduce([null_s1_ewe_body, null_s1_maternal, null_s1_lamb])
 
     # Stage 2 null distributions (13 derived traits)
     null_s2_ewe = ewe_mat[:, ewe_s2].min(axis=1)
     null_s2_lamb = lamb_mat[:, lamb_s2].min(axis=1)
     null_s2_all13 = np.minimum(null_s2_ewe, null_s2_lamb)
 
-    # Combined Stage 1 + Stage 2 (all 59 univariate traits)
-    null_comb59 = np.minimum(null_s1_all46, null_s2_all13)
+    # Combined Stage 1 + Stage 2 (55 continuous conformation & growth traits)
+    null_comb55 = np.minimum(null_s1_cont42, null_s2_all13)
 
     np.savez_compressed(
         out / "joint_null_10k_distributions.npz",
         null_s1_ewe_body=null_s1_ewe_body,
         null_s1_maternal=null_s1_maternal,
-        null_s1_repro=null_s1_repro,
         null_s1_lamb=null_s1_lamb,
-        null_s1_all46=null_s1_all46,
+        null_s1_cont42=null_s1_cont42,
         null_s2_ewe=null_s2_ewe,
         null_s2_lamb=null_s2_lamb,
         null_s2_all13=null_s2_all13,
-        null_comb59=null_comb59,
+        null_comb55=null_comb55,
     )
 
     # Summarize FWER 5% thresholds with exact binomial order-statistic 95% CIs
@@ -401,17 +402,16 @@ def main():
     thresh_df = pd.DataFrame([
         thresh_row("Stage1_ewe_body_8traits", null_s1_ewe_body),
         thresh_row("Stage1_maternal_lamb1_9traits", null_s1_maternal),
-        thresh_row("Stage1_ewe_repro_4traits", null_s1_repro),
         thresh_row("Stage1_lamb_growth_25traits", null_s1_lamb),
-        thresh_row("Stage1_all_46_original_traits", null_s1_all46),
+        thresh_row("Stage1_all_42_continuous_traits", null_s1_cont42),
         thresh_row("Stage2_ewe_derived_3traits", null_s2_ewe),
         thresh_row("Stage2_lamb_derived_10traits", null_s2_lamb),
         thresh_row("Stage2_all_13_derived_traits", null_s2_all13),
-        thresh_row("Combined_Stage1_Stage2_59traits", null_comb59),
+        thresh_row("Combined_Stage1_Stage2_55continuous", null_comb55),
     ])
     thresh_df.to_csv(out / "hierarchical_null_thresholds_10k.tsv", sep="\t", index=False)
 
-    # Per-trait tables for Stage 1 (46 traits) and Stage 2 (13 derived traits)
+    # Per-trait tables for Stage 1 (42 continuous traits) and Stage 2 (13 derived traits)
     s1_rows, s2_rows = [], []
     for group, specs, obs_arr, mat in [("ewe", ewe_specs, obs_out["ewe"], ewe_mat),
                                        ("lamb", lamb_specs, obs_out["lamb"], lamb_mat)]:
@@ -424,46 +424,44 @@ def main():
                     mod_name, mod_arr = "ewe_body_8", null_s1_ewe_body
                 elif tr.startswith("lamb1_"):
                     mod_name, mod_arr = "maternal_lamb1_9", null_s1_maternal
-                elif tr.startswith("LS_"):
-                    mod_name, mod_arr = "ewe_repro_4", null_s1_repro
                 else:
                     mod_name, mod_arr = "lamb_growth_25", null_s1_lamb
                 k_m, p_m, se_m, lo_m, hi_m = emp_stats(mod_arr, op)
-                k_a, p_a, se_a, lo_a, hi_a = emp_stats(null_s1_all46, op)
-                k_c, p_c, se_c, lo_c, hi_c = emp_stats(null_comb59, op)
+                k_a, p_a, se_a, lo_a, hi_a = emp_stats(null_s1_cont42, op)
+                k_c, p_c, se_c, lo_c, hi_c = emp_stats(null_comb55, op)
                 s1_rows.append({
                     "stage": "Stage1", "block": group, "module": mod_name, "trait": tr, "n": sp["n"],
                     "obs_min_p": op,
                     "emp_p_single": p_s, "emp_p_single_ci_lo": lo_s, "emp_p_single_ci_hi": hi_s,
                     "emp_p_module": p_m, "emp_p_module_mc_se": se_m, "emp_p_module_ci_lo": lo_m, "emp_p_module_ci_hi": hi_m,
-                    "emp_p_stage1_46": p_a, "emp_p_stage1_46_mc_se": se_a, "emp_p_stage1_46_ci_lo": lo_a, "emp_p_stage1_46_ci_hi": hi_a,
-                    "emp_p_combined_59": p_c, "emp_p_combined_59_ci_lo": lo_c, "emp_p_combined_59_ci_hi": hi_c,
+                    "emp_p_stage1_42": p_a, "emp_p_stage1_42_mc_se": se_a, "emp_p_stage1_42_ci_lo": lo_a, "emp_p_stage1_42_ci_hi": hi_a,
+                    "emp_p_combined_55": p_c, "emp_p_combined_55_ci_lo": lo_c, "emp_p_combined_55_ci_hi": hi_c,
                 })
             else:
                 mod_name = "stage2_ewe_3" if group == "ewe" else "stage2_lamb_10"
                 mod_arr = null_s2_ewe if group == "ewe" else null_s2_lamb
                 k_m, p_m, se_m, lo_m, hi_m = emp_stats(mod_arr, op)
                 k_a, p_a, se_a, lo_a, hi_a = emp_stats(null_s2_all13, op)
-                k_c, p_c, se_c, lo_c, hi_c = emp_stats(null_comb59, op)
+                k_c, p_c, se_c, lo_c, hi_c = emp_stats(null_comb55, op)
                 s2_rows.append({
                     "stage": "Stage2", "block": group, "module": mod_name, "trait": tr, "n": sp["n"],
                     "obs_min_p": op,
                     "emp_p_single": p_s, "emp_p_single_ci_lo": lo_s, "emp_p_single_ci_hi": hi_s,
                     "emp_p_stage2_mod": p_m, "emp_p_stage2_mod_mc_se": se_m, "emp_p_stage2_mod_ci_lo": lo_m, "emp_p_stage2_mod_ci_hi": hi_m,
                     "emp_p_stage2_13": p_a, "emp_p_stage2_13_mc_se": se_a, "emp_p_stage2_13_ci_lo": lo_a, "emp_p_stage2_13_ci_hi": hi_a,
-                    "emp_p_combined_59": p_c, "emp_p_combined_59_ci_lo": lo_c, "emp_p_combined_59_ci_hi": hi_c,
+                    "emp_p_combined_55": p_c, "emp_p_combined_55_ci_lo": lo_c, "emp_p_combined_55_ci_hi": hi_c,
                 })
 
     s1_df = pd.DataFrame(s1_rows).sort_values("obs_min_p")
     s2_df = pd.DataFrame(s2_rows).sort_values("obs_min_p")
     s1_df.to_csv(out / "stage1_46traits_10k_summary.tsv", sep="\t", index=False)
     s2_df.to_csv(out / "stage2_13derived_10k_summary.tsv", sep="\t", index=False)
-    print("\n=== THRESHOLDS (10,000 REPLICATES) ===")
+    print("\n=== THRESHOLDS (10,000 REPLICATES, 55 CONTINUOUS TRAITS) ===")
     print(thresh_df.to_string(index=False))
-    print("\n=== TOP STAGE 1 ===")
-    print(s1_df.head(8)[["trait", "obs_min_p", "emp_p_module", "emp_p_stage1_46", "emp_p_combined_59"]].to_string(index=False))
-    print("\n=== TOP STAGE 2 ===")
-    print(s2_df.head(8)[["trait", "obs_min_p", "emp_p_stage2_mod", "emp_p_stage2_13", "emp_p_combined_59"]].to_string(index=False))
+    print("\n=== TOP STAGE 1 (42 CONTINUOUS TRAITS) ===")
+    print(s1_df.head(8)[["trait", "obs_min_p", "emp_p_module", "emp_p_stage1_42", "emp_p_combined_55"]].to_string(index=False))
+    print("\n=== TOP STAGE 2 (13 DERIVED TRAITS) ===")
+    print(s2_df.head(8)[["trait", "obs_min_p", "emp_p_stage2_mod", "emp_p_stage2_13", "emp_p_combined_55"]].to_string(index=False))
 
 
 if __name__ == "__main__":
