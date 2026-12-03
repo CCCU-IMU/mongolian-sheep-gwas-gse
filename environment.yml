@@ -1,0 +1,21 @@
+name: mongolian-sheep-gwas
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - numpy>=2.0
+  - scipy>=1.14
+  - pandas>=2.2
+  - matplotlib>=3.9
+  - openpyxl>=3.1
+  - pymupdf>=1.24
+  - plink=1.90b7
+  - plink2>=2.00a5
+  - bcftools=1.19
+  - vcftools=0.1.16
+  - admixture=1.3.0
+  - selscan=2.0.0
+  - beagle=5.5
+  - gemma=0.98.5
+  - gcta=1.94.1
